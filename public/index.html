@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>ReAttempt · Delivery desk</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6fa;
+      color: #20253b;
+      font:
+        14px Arial,
+        sans-serif;
+    }
+    header,
+    .flex,
+    form,
+    .row,
+    .stat,
+    .bubblehead {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      background: #171c36;
+      color: white;
+      padding: 17px 5%;
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    header small {
+      color: #aab4d0;
+      border-left: 1px solid #49506b;
+      padding: 5px 18px;
+      letter-spacing: 0;
+    }
+    i {
+      font-style: normal;
+      background: #6956ed;
+      color: white;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 22px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #dfe2eb;
+      padding: 10px 13px;
+      border-radius: 9px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #8676ed;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    header button {
+      color: white;
+      background: #303654;
+      border: none;
+      font-size: 13px;
+    }
+    main {
+      width: 90%;
+      max-width: 1400px;
+      margin: 28px auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: -1px;
+    }
+    p {
+      color: #68718a;
+      margin: 7px 0;
+    }
+    small,
+    time {
+      font-size: 12px;
+      color: #707993;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .primary {
+      background: #5746db;
+      color: white;
+      border: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .stat,
+    section {
+      background: white;
+      border-radius: 15px;
+      border: 1px solid #e2e5ed;
+      overflow: hidden;
+    }
+    .stat {
+      padding: 18px;
+      justify-content: space-between;
+    }
+    .stat strong {
+      display: block;
+      font-size: 27px;
+      margin-top: 6px;
+    }
+    .stat svg {
+      width: 68px;
+      height: 34px;
+    }
+    .work {
+      display: grid;
+      grid-template-columns: 38% 1fr;
+      gap: 18px;
+    }
+    .bar {
+      padding: 16px;
+      border-bottom: 1px solid #e7e8ee;
+    }
+    .row {
+      border: 0;
+      border-radius: 0;
+      border-bottom: 1px solid #eee;
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      line-height: 1.6;
+    }
+    .row:hover,
+    .selected {
+      background: #f2f1ff;
+    }
+    .selected {
+      box-shadow: inset 3px 0 #6754e3;
+    }
+    .avatar {
+      background: #edf0fc;
+      color: #4b51a3;
+      border-radius: 12px;
+      min-width: 40px;
+      text-align: center;
+      padding: 10px 0;
+      font-weight: bold;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #eff1f6;
+      color: #566079;
+      white-space: nowrap;
+    }
+    .Open {
+      background: #e4efff;
+      color: #275abc;
+    }
+    .Rescued {
+      background: #dcf7ee;
+      color: #107451;
+    }
+    .Human,
+    .Pending {
+      background: #fff2d9;
+      color: #a35500;
+    }
+    .Returned {
+      background: #fce9ed;
+      color: #ae355a;
+    }
+    #list {
+      height: 464px;
+      overflow: auto;
+    }
+    #chat {
+      height: 320px;
+      overflow: auto;
+      padding: 16px;
+      background-color: #f4f6f9;
+      background-image: radial-gradient(#dce1ea 0.8px, transparent 0.8px);
+      background-size: 15px 15px;
+    }
+    .bubble {
+      background: white;
+      padding: 12px 16px;
+      border-radius: 3px 14px 14px;
+      margin: 10px 0;
+      width: fit-content;
+      max-width: 82%;
+      box-shadow: 0 1px 3px #20253b16;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .Customer {
+      margin-left: auto;
+      background: #daf7e9;
+      border-radius: 14px 3px 14px 14px;
+    }
+    .system {
+      text-align: center;
+      margin: 10px;
+    }
+    .bubblehead {
+      justify-content: space-between;
+      font-size: 12px;
+      color: #5755af;
+      margin-bottom: 5px;
+    }
+    .grow {
+      flex: 1;
+    }
+    #reply {
+      padding: 14px;
+    }
+    .tabs {
+      padding: 0 18px;
+      border-bottom: 1px solid #eee;
+    }
+    .tabs button {
+      border: none;
+      border-radius: 0;
+      color: #737991;
+    }
+    .tabs .on {
+      color: #5541d6;
+      border-bottom: 2px solid;
+    }
+    .hidden,
+    [hidden] {
+      display: none !important;
+    }
+    #error {
+      color: #b63838;
+    }
+    .wrap {
+      flex-wrap: wrap;
+    }
+    footer {
+      margin-top: 14px;
+      color: #717791;
+      font-size: 12px;
+    }
+    dialog {
+      border: none;
+      border-radius: 15px;
+      padding: 25px;
+      max-width: 90%;
+    }
+    @media (max-width: 860px) {
+      .work {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .stat {
+        padding: 13px;
+      }
+      .stat svg,
+      header small {
+        display: none;
+      }
+      #list {
+        height: 205px;
+      }
+      main {
+        width: 95%;
+        margin: 16px auto;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .bar {
+        padding: 10px;
+      }
+      .flex {
+        gap: 7px;
+      }
+      .row {
+        padding: 10px;
+      }
+      header {
+        padding: 12px;
+      }
+      .bubble {
+        max-width: 96%;
+      }
+    }
+  </style>
+  <header>
+    <i>↻</i><b>ReAttempt</b><small>Last-mile operations</small
+    ><button class="push" id="mode">Demo · Switch to ops</button>
+  </header>
+  <main>
+    <div class="flex wrap">
+      <div>
+        <h1>Recovery desk</h1>
+        <p id="info">Connecting…</p>
+      </div>
+      <button class="primary push" id="sync" hidden>Sync TMS</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <div class="grid" id="metrics"></div>
+    <div class="work">
+      <section>
+        <div class="bar">
+          <div class="flex"><b>Shipments</b><small id="count"></small></div>
+          <div class="flex" style="margin-top: 14px">
+            <input
+              type="search"
+              placeholder="Search brand or AWB"
+              class="grow"
+              id="search"
+            /><select id="filter" aria-label="Filter status">
+              <option value="">All statuses</option>
+              <option>Open</option>
+              <option>Human</option>
+              <option>Rescued</option>
+              <option>Returned</option>
+              <option>Closed</option>
+              <option>Opted out</option>
+              <option>Pending</option>
+            </select>
+          </div>
+        </div>
+        <div id="list"></div>
+      </section>
+      <section>
+        <div class="bar flex wrap" id="detail"></div>
+        <div class="tabs">
+          <button id="messages" class="on">Conversation</button
+          ><button id="timeline">Timeline</button>
+        </div>
+        <div id="chat"></div>
+        <div id="reply">
+          <form id="form">
+            <input
+              class="grow"
+              id="msg"
+              placeholder="Reply as customer…"
+              required
+              maxlength="600"
+            /><button class="primary">Send ↗</button>
+          </form>
+          <small id="hint"></small>
+          <form id="desk" hidden style="margin-top: 8px">
+            <select class="grow" id="template">
+              <option value="when">Ask for a slot</option>
+              <option value="address">Request corrected address</option>
+              <option value="pay">Offer prepaid</option>
+              <option value="want">Check order</option></select
+            ><button>Send as desk</button>
+          </form>
+        </div>
+      </section>
+    </div>
+    <footer id="foot"></footer>
+  </main>
+  <dialog id="login">
+    <form id="auth">
+      <input
+        id="token"
+        type="password"
+        placeholder="Ops access token"
+        required
+      /><button class="primary">Sign in</button>
+    </form>
+    <br /><button onclick="login.close()">Cancel</button>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+    const customer = location.hash.slice(1);
+    if (customer) {
+      document
+        .querySelectorAll(
+          "header,main>div:first-child,#metrics,.work>section:first-child,.tabs,footer,#desk,#hint",
+        )
+        .forEach((e) => e.style.setProperty("display", "none", "important"));
+      document.querySelector(".work").style.display = "block";
+      document.querySelector("main").style.maxWidth = "560px";
+      $("chat").style.height = "65vh";
+      $("msg").placeholder = "Message…";
+    }
+    let data = [],
+      id = "",
+      all = false,
+      key = "",
+      busy = false,
+      version = 0;
+    const clock = (x) =>
+      new Date(x * 1000).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        day: "numeric",
+        month: "short",
+      });
+    const pill = (c) =>
+      '<span class="pill ' + c.status + '">' + c.status + "</span>";
+    function render() {
+      let visible = data.filter(
+        (c) =>
+          (!$("filter").value || c.status === $("filter").value) &&
+          (c.brand + c.awb)
+            .toLowerCase()
+            .includes($("search").value.toLowerCase()),
+      );
+      let c = visible.find((x) => x.id === id) || visible[0];
+      if (id !== c?.id) $("msg").value = "";
+      id = c?.id;
+      $("info").textContent = key
+        ? "Live TMS · India Standard Time"
+        : "Interactive demo · Simulated shipments and writes";
+      $("sync").hidden = !key;
+      $("mode").textContent = key ? "Exit ops" : "Demo · Switch to ops";
+      let done = data.filter((x) => x.finished && x.status !== "Opted out"),
+        rescued = done.filter((x) => x.status === "Rescued").length;
+      let times = done.map((x) => x.finished - x.created).sort((a, b) => a - b);
+      $("metrics").innerHTML = [
+        ["Contacted", data.length],
+        ["Resolved", done.length],
+        ["Rescued", Math.round((100 * rescued) / (data.length || 1)) + "%"],
+        [
+          "Median resolution",
+          times.length
+            ? Math.round(
+                (times[Math.floor(times.length / 2)] +
+                  times[Math.floor((times.length - 1) / 2)]) /
+                  120,
+              ) + " min"
+            : "—",
+        ],
+      ]
+        .map(
+          ([label, n], i) =>
+            "<div class=stat><div><small>" +
+            label +
+            "</small><strong>" +
+            n +
+            '</strong></div><svg viewBox="0 0 68 34"><circle cx="48" cy="17" r="14" fill="none" stroke="#ebedf5" stroke-width="5"/><circle cx="48" cy="17" r="14" fill="none" stroke="' +
+            ["#5b59df", "#338bea", "#1aa67a", "#ec9a37"][i] +
+            '" stroke-width="5" stroke-dasharray="' +
+            88 *
+              [
+                1,
+                done.length / (data.length || 1),
+                rescued / (data.length || 1),
+                Math.min(1, parseInt(n) / 120 || 0),
+              ][i] +
+            ' 100" transform="rotate(-90 48 17)"/></svg></div>',
+        )
+        .join("");
+      $("foot").textContent =
+        "Rescued = confirmed recovery actions / contacted · Delivery still needs verification · Estimated chat cost per rescue at ₹0.25 per outbound message = " +
+        (rescued
+          ? "₹" +
+            (
+              (data
+                .flatMap((x) => x.events)
+                .filter((x) => ["Agent", "Desk"].includes(x.role)).length *
+                0.25) /
+              rescued
+            ).toFixed(2)
+          : "—");
+      $("count").textContent = visible.length + " of " + data.length;
+      $("list").innerHTML = visible
+        .map(
+          (x) =>
+            '<button class="row ' +
+            (x === c ? "selected" : "") +
+            '" data-id="' +
+            x.id +
+            '"><span class=avatar>' +
+            esc(x.brand.slice(0, 2)) +
+            "</span><div class=grow><b>" +
+            esc(x.brand) +
+            "</b><br><small>" +
+            esc(x.awb) +
+            "</small><br>" +
+            esc(x.reason.toLowerCase().replaceAll("_", " ")) +
+            "</div>" +
+            pill(x) +
+            "</button>",
+        )
+        .join("");
+      $("reply").hidden = !c;
+      if (!c) {
+        $("detail").textContent = "No matching shipments";
+        $("chat").innerHTML = "";
+        return;
+      }
+      $("detail").innerHTML =
+        "<div><b>" +
+        esc(c.brand) +
+        " · " +
+        esc(c.awb) +
+        "</b><p>" +
+        esc(c.city) +
+        " · " +
+        esc(c.lang.toUpperCase()) +
+        "</p></div>" +
+        pill(c) +
+        (["Open", "Human"].includes(c.status)
+          ? "<button class=push id=take>" +
+            (c.status === "Human" ? "Resume agent" : "Take over") +
+            "</button>"
+          : "");
+      if (customer) {
+        $("detail").textContent =
+          c.brand + " · Delivery support · ••••" + c.awb;
+      } else if (key) {
+        let link = document.createElement("a");
+        link.href = "/#" + id;
+        link.textContent = "Customer chat ↗";
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        $("detail").append(link);
+      }
+      if ($("take")) $("take").onclick = () => load({ id, op: "take" });
+      let html = c.events
+        .filter((e) => all || e.role !== "System")
+        .map((e) =>
+          e.role === "System"
+            ? "<div class=system><small>" +
+              clock(e.at) +
+              " · " +
+              esc(e.text) +
+              "</small></div>"
+            : '<div class="bubble ' +
+              e.role +
+              '"><div class=bubblehead>' +
+              e.role +
+              "<time>" +
+              clock(e.at) +
+              "</time></div>" +
+              esc(e.text) +
+              "</div>",
+        )
+        .join("");
+      if ($("chat").innerHTML !== html) {
+        $("chat").innerHTML = html;
+        $("chat").scrollTop = 999999;
+      }
+      $("desk").hidden = c.status !== "Human";
+      $("form").hidden = !!key || !["Open", "Human"].includes(c.status);
+      $("hint").textContent = $("form").hidden
+        ? "Conversation " + c.status.toLowerCase()
+        : c.status === "Human"
+          ? "Automation paused. Choose an approved reply."
+          : "Customer simulator · Try “Tomorrow evening” then “Yes”.";
+    }
+    async function load(body) {
+      if (busy) return;
+      busy = true;
+      try {
+        do {
+          let r = await fetch(
+            "/api/" + (customer ? "chat" : key ? "ops" : "demo"),
+            {
+              method: body ? "POST" : "GET",
+              headers: {
+                Authorization: "Bearer " + (customer || key),
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(body),
+            },
+          );
+          if (!r.ok) {
+            if (r.status === 403) key = "";
+            throw Error(
+              "Request failed (" + r.status + "). Check access or retry.",
+            );
+          }
+          let x = await r.json();
+          if (body?.op === "sync") {
+            $("sync").textContent = "Syncing…";
+            body = x.next ? { op: "sync", page: x.next } : undefined;
+            continue;
+          }
+          data = x;
+          render();
+          $("error").textContent = "";
+          if (body?.op === "message") $("msg").value = "";
+          break;
+        } while (true);
+      } catch (e) {
+        $("error").textContent = e.message;
+      } finally {
+        busy = false;
+        $("sync").textContent = "Sync TMS";
+      }
+    }
+    $("list").onclick = (e) => {
+      let x = e.target.closest("button");
+      if (x) {
+        $("msg").value = "";
+        id = x.dataset.id;
+        render();
+      }
+    };
+    $("search").oninput = $("filter").onchange = render;
+    for (let name of ["messages", "timeline"])
+      $(name).onclick = () => {
+        all = name === "timeline";
+        $("timeline").classList.toggle("on", all);
+        $("messages").classList.toggle("on", !all);
+        render();
+      };
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      load({ op: "message", text: $("msg").value, id });
+    };
+    $("desk").onsubmit = (e) => {
+      e.preventDefault();
+      load({ op: "desk", text: $("template").value, id });
+    };
+    $("mode").onclick = () =>
+      key ? location.reload() : $("login").showModal();
+    $("auth").onsubmit = (e) => {
+      e.preventDefault();
+      key = $("token").value;
+      $("token").value = "";
+      $("login").close();
+      load();
+    };
+    $("sync").onclick = () => load({ op: "sync", page: 1 });
+    load();
+    setInterval(() => load(), 6000);
+  </script>
+</html>

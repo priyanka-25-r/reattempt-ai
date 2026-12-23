@@ -1,0 +1,10 @@
+.codex
+.vercel
+.env*
+*.db*
+__pycache__
+*.jsonl
+*.zip
+
+.venv/
+*.secret

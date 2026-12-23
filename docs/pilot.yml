@@ -1,0 +1,32 @@
+name: Pilot checks and polling
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+  poll:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    concurrency: pilot-poll
+    steps:
+      - name: Poll sandbox and run reminders
+        env:
+          URL: ${{ vars.PILOT_URL }}
+          TOKEN: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -n "$URL" ] && [ -n "$TOKEN" ]; then
+            curl -fsS --max-time 300 -H "Authorization: Bearer $TOKEN" "$URL/api/cron"
+          fi
