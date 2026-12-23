@@ -511,6 +511,10 @@ class handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/api/index":
+            from urllib.parse import parse_qs, urlsplit
+
+            path = "/api/" + parse_qs(urlsplit(self.path).query).get("path", [""])[-1]
         code = 200
         mime = "application/json"
         try:

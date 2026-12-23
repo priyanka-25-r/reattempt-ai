@@ -1,6 +1,6 @@
 # ReAttempt AI
 
-A multilingual NDR desk for the Dellivery sandbox. A local, rule-based conversational agent extracts structured changes and asks for confirmation. No model credentials or third-party prompts. Python 3.12, PostgreSQL in production, SQLite locally and a responsive HTML/JS client.
+A multilingual NDR desk for the Dellivery sandbox. A local, rule-based conversational agent extracts structured changes and asks for confirmation. No model credentials or third-party prompts. Python 3.12, private Vercel Blob snapshots or PostgreSQL in production, SQLite locally and a responsive HTML/JS client.
 
 ## Run
 
@@ -16,7 +16,7 @@ Visit http://127.0.0.1:8000 for a shared synthetic demo. Demo messages are visib
 
 ## Deployment
 
-Deploy the repository root with Vercel using the Other preset. Configure a pooled PostgreSQL database with TLS. Run one deployment per database. Tables are created on first use. Production requires persistent storage and a stable encryption secret.
+Deploy the repository root with Vercel using the Other preset. Attach a private Blob store or configure pooled PostgreSQL with TLS. Blob serializes writes per scope and is for low-volume pilots. Prefer PostgreSQL for concurrent tenants. Run one deployment per database. Tables are created on first use. Production requires persistent storage and a stable encryption secret.
 
 | Variable | Purpose |
 |---|---|
