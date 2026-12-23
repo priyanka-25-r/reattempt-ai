@@ -8,6 +8,9 @@ import base64
 
 env = os.environ.get
 pg = env("DATABASE_URL")
+blob = bool(not pg and env("BLOB_READ_WRITE_TOKEN"))
+if blob:
+    from snapshot import active, snapshot
 
 
 def digest(x):
@@ -31,7 +34,9 @@ cipher = Fernet(base64.urlsafe_b64encode(bytes.fromhex(digest(secret))))
 
 @contextlib.contextmanager
 def db():
-    if pg:
+    if blob:
+        con = active.get()
+    elif pg:
         import psycopg
 
         con = psycopg.connect(pg)
@@ -50,11 +55,12 @@ def db():
         con.rollback()
         raise
     finally:
-        con.close()
+        if not blob:
+            con.close()
 
 
 def setup():
-    if env("VERCEL") and (not pg or not env("APP_SECRET")):
+    if env("VERCEL") and ((not pg and not blob) or not env("APP_SECRET")):
         raise Failure(503)
     with db() as q:
         q(
@@ -346,13 +352,40 @@ def demo():
 
 
 def dispatch(path, b, auth, method):
+    if not blob:
+        return route(path, b, auth, method)
+    if path == "/api/cron":
+        if not env("CRON_SECRET") or not secrets.compare_digest(
+            auth, "Bearer " + env("CRON_SECRET")
+        ):
+            raise Failure(403)
+        for scope in ["eval", "ops"]:
+            with snapshot(scope, True):
+                result = route(path, b, auth, method, scope)
+        return result
+    scope = (
+        "eval"
+        if path.startswith("/api/eval/")
+        else "demo" if path == "/api/demo" else "ops"
+    )
+    try:
+        with snapshot(scope, method == "POST") as con:
+            return route(path, b, auth, method)
+    except Failure:
+        raise
+    except Exception as ex:
+        print("Storage error", type(ex).__name__)
+        raise Failure(503)
+
+
+def route(path, b, auth, method, only=None):
     setup()
     if path == "/api/cron":
         if not env("CRON_SECRET") or not secrets.compare_digest(
             auth, "Bearer " + env("CRON_SECRET")
         ):
             raise Failure(403)
-        for scope in ("ops", "eval"):
+        for scope in ([only] if only else ("ops", "eval")):
             due = []
             for c in rows(scope):
                 if c["status"] == "Pending":
@@ -390,7 +423,7 @@ def dispatch(path, b, auth, method):
                             *[x for pair in changed for x in pair],
                             *[pair[0] for pair in changed],
                         )
-        return {"next": poll(1, 100) if env("TMS_API_KEY") else None}
+        return {"next": poll(1, 100) if only != "eval" and env("TMS_API_KEY") else None}
     if (
         path.startswith("/api/eval/conversations")
         and env("ENABLE_EVAL") == "1"
