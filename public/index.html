@@ -574,8 +574,16 @@
           : "Customer simulator · Try “Tomorrow evening” then “Yes”.";
     }
     async function load(body) {
-      if (busy) return;
+      if (busy) {
+        if (body || arguments.length) {
+          if (!load.pending) load.pending = { body };
+          $("error").textContent = "Finishing the current request…";
+        }
+        return;
+      }
       busy = true;
+      const signedIn = key;
+      if (body) $("error").textContent = "Updating shipment…";
       try {
         do {
           let r = await fetch(
@@ -589,6 +597,10 @@
               body: JSON.stringify(body),
             },
           );
+          if (signedIn !== key) {
+            load.pending = {};
+            return;
+          }
           if (!r.ok) {
             if (r.status === 403) key = "";
             throw Error(
@@ -604,7 +616,12 @@
           data = x;
           render();
           $("error").textContent = "";
-          if (body?.op === "message") $("msg").value = "";
+          if (
+            body?.op === "message" &&
+            id === body.id &&
+            $("msg").value === body.text
+          )
+            $("msg").value = "";
           break;
         } while (true);
       } catch (e) {
@@ -612,6 +629,11 @@
       } finally {
         busy = false;
         $("sync").textContent = "Sync TMS";
+        if (load.pending) {
+          const next = load.pending;
+          load.pending = null;
+          load(next.body);
+        }
       }
     }
     $("list").onclick = (e) => {
@@ -649,6 +671,8 @@
     };
     $("sync").onclick = () => load({ op: "sync", page: 1 });
     load();
-    setInterval(() => load(), 6000);
+    setInterval(() => {
+      if (!document.hidden && (key || customer)) load();
+    }, 18000);
   </script>
 </html>
