@@ -35,7 +35,7 @@ Example brand configuration
 {"Example":{"greeting":{"en":"Hello from","hi":"नमस्ते"},"languages":["en","hi"],"actions":["address_update","reattempt","rto"]}}
 ```
 
-To enable the ten-minute poll, copy docs/pilot.yml into .github/workflows/pilot.yml and set the GitHub Actions variable PILOT_URL to the public origin without trailing slash and the repository secret CRON_SECRET to the same value as on Vercel. Run the workflow manually for the first sync. Scheduled jobs may run late. The authenticated GET /api/cron sweeps open cases and paginates up to 100 pages. Manual sync also works. Budget at least two minutes for an initial 2,000 record import. A timeout can be retried safely. The TMS is limited to 30 requests per key per rolling minute across processes using the database ledger. Retries use exponential backoff and jitter, respect Retry-After and reuse a stable operation key.
+To enable the ten-minute poll, set the GitHub Actions variable PILOT_URL to the public origin without trailing slash and the repository secret CRON_SECRET to the same value as on Vercel. Run the workflow manually for the first sync. Scheduled jobs may run late. The authenticated GET /api/cron sweeps open cases and paginates up to 100 pages. Manual sync also works. Budget at least two minutes for an initial 2,000 record import. A timeout can be retried safely. The TMS is limited to 30 requests per key per rolling minute across processes using the database ledger. Retries use exponential backoff and jitter, respect Retry-After and reuse a stable operation key.
 
 ## Evaluation
 

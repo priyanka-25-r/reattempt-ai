@@ -130,7 +130,7 @@ def decode(x):
     return json.loads(cipher.decrypt(x.encode()))
 
 
-def add(e, key, scope):
+def build(e, key, scope):
     cid = digest(secret + key + e["ndr_id"] + scope)
     c = start(e)
     c.update(
@@ -143,6 +143,12 @@ def add(e, key, scope):
     )
     event(c, "System", "NDR received · " + c["reason"])
     event(c, "Agent", opening(c))
+    return c
+
+
+def add(e, key, scope):
+    c = build(e, key, scope)
+    cid = c["id"]
     with db() as q:
         q(
             "INSERT INTO cases VALUES(?,?,?) ON CONFLICT DO NOTHING",
@@ -166,8 +172,14 @@ def poll(page=1, count=1):
         raise Failure(400)
     for _ in range(count):
         data = tms(key, f"ndr?status=open&page={page}&per_page=50")
-        for e in data["data"]:
-            add(e, key, "ops")
+        cases = [build(e, key, "ops") for e in data["data"]]
+        if cases:
+            values = ",".join(["(?,?,?)"] * len(cases))
+            with db() as q:
+                q(
+                    "INSERT INTO cases VALUES " + values + " ON CONFLICT DO NOTHING",
+                    *[v for c in cases for v in (c["id"], "ops", encode(c))],
+                )
         page = data["next_page"]
         if not page:
             break
@@ -340,18 +352,44 @@ def dispatch(path, b, auth, method):
             auth, "Bearer " + env("CRON_SECRET")
         ):
             raise Failure(403)
-        for scope in ("ops", "eval", "demo"):
+        for scope in ("ops", "eval"):
+            due = []
             for c in rows(scope):
-                if c["status"] == "Pending" or (
-                    c["status"] == "Open"
-                    and not any(e["role"] == "Customer" for e in c["events"])
-                    and time.time() - c["events"][-1]["at"]
-                    >= int(env("REMINDER_SECONDS", "1800"))
-                ):
+                if c["status"] == "Pending":
                     try:
                         process(c["id"], scope, "tick")
                     except Failure:
                         continue
+                elif c["status"] == "Open" and time.time() - c["events"][-1][
+                    "at"
+                ] >= int(env("REMINDER_SECONDS", "1800")):
+                    due.append(c["id"])
+            for start_at in range(0, len(due), 100):
+                ids = due[start_at : start_at + 100]
+                with db() as q:
+                    changed = []
+                    for row in q(
+                        "SELECT payload FROM cases WHERE id IN ("
+                        + ",".join("?" for _ in ids)
+                        + ")"
+                        + (" FOR UPDATE" if pg else ""),
+                        *ids,
+                    ):
+                        c = decode(row[0])
+                        before = len(c["events"])
+                        tick(c)
+                        if len(c["events"]) != before:
+                            changed.append((c["id"], encode(c)))
+                    if changed:
+                        q(
+                            "UPDATE cases SET payload=CASE id "
+                            + " ".join(["WHEN ? THEN ?"] * len(changed))
+                            + " ELSE payload END WHERE id IN ("
+                            + ",".join("?" for _ in changed)
+                            + ")",
+                            *[x for pair in changed for x in pair],
+                            *[pair[0] for pair in changed],
+                        )
         return {"next": poll(1, 100) if env("TMS_API_KEY") else None}
     if (
         path.startswith("/api/eval/conversations")
