@@ -8,307 +8,693 @@
     * {
       box-sizing: border-box;
     }
+    :root {
+      --ink: #16293d;
+      --muted: #607287;
+      --line: #e0e6ed;
+      --teal: #006f69;
+      --mint: #ebf8f5;
+    }
     body {
       margin: 0;
-      background: #f5f6fa;
-      color: #20253b;
+      background: #f4f7fa;
+      color: var(--ink);
       font:
-        14px Arial,
+        14px/1.45 Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Arial,
         sans-serif;
-    }
-    header,
-    .flex,
-    form,
-    .row,
-    .stat,
-    .bubblehead {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    header {
-      background: #171c36;
-      color: white;
-      padding: 17px 5%;
-      font-size: 19px;
-      letter-spacing: -0.6px;
-    }
-    header small {
-      color: #aab4d0;
-      border-left: 1px solid #49506b;
-      padding: 5px 18px;
-      letter-spacing: 0;
-    }
-    i {
-      font-style: normal;
-      background: #6956ed;
-      color: white;
-      padding: 6px 9px;
-      border-radius: 10px;
-      font-size: 22px;
     }
     button,
     input,
     select {
-      font: inherit;
       color: inherit;
+      font: inherit;
       background: white;
-      border: 1px solid #dfe2eb;
-      padding: 10px 13px;
+      border: 1px solid #d7dfe7;
       border-radius: 9px;
+      padding: 9px 13px;
       min-width: 0;
     }
     button,
     select {
       cursor: pointer;
+      font-weight: 550;
     }
-    button:hover {
-      border-color: #8676ed;
+    button:hover,
+    select:hover {
+      border-color: #7bb8b4;
+      background: var(--mint);
     }
-    button:disabled {
-      opacity: 0.5;
+    :focus-visible {
+      outline: 3px solid #47b5b6;
+      outline-offset: 1px;
     }
-    header button {
-      color: white;
-      background: #303654;
-      border: none;
-      font-size: 13px;
+    [hidden] {
+      display: none !important;
     }
-    main {
-      width: 90%;
-      max-width: 1400px;
-      margin: 28px auto;
+    svg {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+      flex: none;
     }
-    h1 {
-      margin: 0;
-      font-size: 27px;
-      letter-spacing: -1px;
+    button svg {
+      margin-right: 6px;
+      vertical-align: -4px;
     }
-    p {
-      color: #68718a;
-      margin: 7px 0;
+    .flex,
+    form,
+    .row,
+    .stat,
+    .bar,
+    .bubblehead,
+    header nav,
+    .brand,
+    .tabs,
+    .sub {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    small,
-    time {
-      font-size: 12px;
-      color: #707993;
+    .wrap {
+      flex-wrap: wrap;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
     }
     .push {
       margin-left: auto;
     }
-    .primary {
-      background: #5746db;
+    header {
+      background: #102538;
       color: white;
-      border: none;
+    }
+    main,
+    header nav {
+      width: min(94%, 1500px);
+      margin: auto;
+    }
+    header nav {
+      height: 68px;
+      gap: 14px;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: 720;
+      letter-spacing: -0.8px;
+      margin-right: 3%;
+    }
+    .brand svg {
+      background: #51dec4;
+      color: #102538;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      padding: 5px;
+    }
+    nav button {
+      border: 0;
+      background: transparent;
+      color: #b9cad7;
+      font-size: 13px;
+    }
+    nav button.active,
+    nav button:hover {
+      background: #243d50;
+      color: white;
+    }
+    nav #mode {
+      border: 1px solid #536676;
+      color: white;
+    }
+    #env {
+      font-size: 12px;
+      color: #85e5d1;
+    }
+    #env:before,
+    .pill:before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+      border-radius: 100%;
+      margin-right: 6px;
+      vertical-align: 2px;
+    }
+    main {
+      padding: 23px 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 27px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 17px;
+      letter-spacing: -0.35px;
+    }
+    p,
+    small,
+    time,
+    footer,
+    #date {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    #info {
+      font-size: 13px;
+    }
+    #date {
+      font-size: 13px;
+    }
+    #error:not(:empty) {
+      padding: 9px;
+      background: #fff3dc;
+      color: #754414;
+      border-radius: 9px;
+      margin-top: 10px;
+    }
+    .primary,
+    #take {
+      background: var(--teal);
+      color: white;
+      border: 1px solid var(--teal);
+    }
+    .primary:hover,
+    #take:hover {
+      background: #004f4c;
     }
     .grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 16px;
-      margin: 22px 0;
+      margin: 18px 0;
     }
     .stat,
-    section {
+    section,
+    dialog {
       background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 4px #24384d05;
       border-radius: 15px;
-      border: 1px solid #e2e5ed;
-      overflow: hidden;
     }
     .stat {
-      padding: 18px;
-      justify-content: space-between;
+      padding: 17px 18px;
+      gap: 15px;
+    }
+    .stat i,
+    .avatar,
+    .bot {
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--fg);
+      border-radius: 12px;
+      flex: none;
+      height: 44px;
+      width: 44px;
+    }
+    .stat i svg {
+      height: 23px;
+      width: 23px;
     }
     .stat strong {
-      display: block;
       font-size: 27px;
-      margin-top: 6px;
+      line-height: 1.35;
+      letter-spacing: -0.8px;
+      display: block;
     }
-    .stat svg {
-      width: 68px;
-      height: 34px;
+    .stat span {
+      font-weight: 550;
+      color: #526379;
+      font-size: 13px;
+    }
+    .stat small {
+      display: block;
     }
     .work {
       display: grid;
-      grid-template-columns: 38% 1fr;
+      grid-template-columns: minmax(370px, 36%) minmax(0, 1fr);
       gap: 18px;
     }
+    section {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: clamp(507px, calc(100dvh - 351px), 875px);
+    }
     .bar {
-      padding: 16px;
-      border-bottom: 1px solid #e7e8ee;
+      border-bottom: 1px solid var(--line);
+      padding: 17px 20px;
+      align-items: stretch;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #count {
+      background: #edf2f7;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .search {
+      position: relative;
+    }
+    .search svg {
+      position: absolute;
+      left: 11px;
+      top: 12px;
+      color: #718498;
+    }
+    #search {
+      width: 100%;
+      padding-left: 36px;
+      background: #f8fafc;
+    }
+    #filter {
+      font-size: 13px;
+      padding: 10px 6px;
+    }
+    #list,
+    #chat {
+      overflow: auto;
+      flex: 1;
+      scrollbar-width: thin;
+      scrollbar-color: #d1dce4 transparent;
     }
     .row {
-      border: 0;
-      border-radius: 0;
-      border-bottom: 1px solid #eee;
-      width: 100%;
+      padding: 15px 17px;
       text-align: left;
-      padding: 16px;
-      line-height: 1.6;
+      border: none;
+      border-radius: 0;
+      border-bottom: 1px solid #edf0f4;
+      width: 100%;
+      gap: 13px;
+      font-weight: 400;
     }
-    .row:hover,
-    .selected {
-      background: #f2f1ff;
-    }
-    .selected {
-      box-shadow: inset 3px 0 #6754e3;
+    .row.selected {
+      box-shadow: inset 4px 0 #09998d;
+      background: var(--mint);
     }
     .avatar {
-      background: #edf0fc;
-      color: #4b51a3;
-      border-radius: 12px;
-      min-width: 40px;
-      text-align: center;
-      padding: 10px 0;
-      font-weight: bold;
+      font-size: 16px;
+      font-weight: 700;
+      width: 40px;
+      height: 40px;
+    }
+    .row b {
+      font-size: 15px;
+    }
+    .row small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 3px;
+    }
+    .row .sub {
+      justify-content: space-between;
     }
     .pill {
-      font-size: 12px;
-      padding: 5px 9px;
-      border-radius: 20px;
-      background: #eff1f6;
-      color: #566079;
+      display: inline-block;
+      background: #eef2f7;
+      color: #54677a;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 24px;
       white-space: nowrap;
     }
     .Open {
-      background: #e4efff;
-      color: #275abc;
+      background: #e3efff;
+      color: #225eae;
     }
     .Rescued {
-      background: #dcf7ee;
-      color: #107451;
+      background: #d9f7eb;
+      color: #00674d;
     }
     .Human,
     .Pending {
-      background: #fff2d9;
-      color: #a35500;
+      background: #fff0d5;
+      color: #925700;
     }
     .Returned {
-      background: #fce9ed;
-      color: #ae355a;
+      background: #ffeaee;
+      color: #ac3454;
     }
-    #list {
-      height: 464px;
-      overflow: auto;
+    #detail {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      padding-bottom: 10px;
+    }
+    #detail p {
+      margin-top: 4px;
+    }
+    #detail a {
+      font-size: 12px;
+      color: var(--teal);
+    }
+    .tabs {
+      padding: 0 20px;
+      gap: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs button {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 12px 0;
+      border: 0;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .tabs .on {
+      color: var(--teal);
+      border-color: var(--teal);
     }
     #chat {
-      height: 320px;
-      overflow: auto;
-      padding: 16px;
-      background-color: #f4f6f9;
-      background-image: radial-gradient(#dce1ea 0.8px, transparent 0.8px);
-      background-size: 15px 15px;
+      background: #f5f8fb;
+      padding: 18px 22px;
     }
     .bubble {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .bot {
+      width: 34px;
+      height: 34px;
+      background: #d6f1eb;
+      color: var(--teal);
+      border-radius: 50%;
+    }
+    .bubble > div {
+      max-width: 79%;
+    }
+    .bubblehead {
+      font-size: 12px;
+      font-weight: 650;
+      margin-bottom: 6px;
+    }
+    time {
+      font-weight: 400;
+      font-size: 11px;
+    }
+    .copy {
       background: white;
-      padding: 12px 16px;
-      border-radius: 3px 14px 14px;
-      margin: 10px 0;
-      width: fit-content;
-      max-width: 82%;
-      box-shadow: 0 1px 3px #20253b16;
-      line-height: 1.55;
+      padding: 12px 15px;
+      border: 1px solid #dde6ed;
+      border-radius: 3px 15px 15px;
+      line-height: 1.65;
       overflow-wrap: anywhere;
     }
     .Customer {
-      margin-left: auto;
-      background: #daf7e9;
-      border-radius: 14px 3px 14px 14px;
+      justify-content: flex-end;
+    }
+    .Customer .bubblehead {
+      justify-content: flex-end;
+    }
+    .Customer .copy {
+      background: #d6f5eb;
+      border-color: #bee9dc;
+      border-radius: 15px 3px 15px 15px;
     }
     .system {
       text-align: center;
-      margin: 10px;
-    }
-    .bubblehead {
-      justify-content: space-between;
-      font-size: 12px;
-      color: #5755af;
-      margin-bottom: 5px;
-    }
-    .grow {
-      flex: 1;
+      margin-bottom: 16px;
     }
     #reply {
-      padding: 14px;
+      padding: 15px 20px;
+      border-top: 1px solid var(--line);
     }
-    .tabs {
-      padding: 0 18px;
-      border-bottom: 1px solid #eee;
+    #chips {
+      display: flex;
+      gap: 7px;
+      overflow: auto;
+      padding-bottom: 10px;
+      align-items: center;
     }
-    .tabs button {
-      border: none;
-      border-radius: 0;
-      color: #737991;
+    #chips:empty {
+      display: none;
     }
-    .tabs .on {
-      color: #5541d6;
-      border-bottom: 2px solid;
+    #chips button {
+      background: white;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--teal);
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-color: #b4d6d1;
     }
-    .hidden,
-    [hidden] {
-      display: none !important;
+    #chips button:hover {
+      background: var(--mint);
     }
-    #error {
-      color: #b63838;
+    #hint {
+      display: block;
+      margin-top: 7px;
     }
-    .wrap {
-      flex-wrap: wrap;
+    #msg {
+      padding: 11px;
+      background: #f8fafc;
+    }
+    #form button {
+      padding: 11px 18px;
     }
     footer {
-      margin-top: 14px;
-      color: #717791;
-      font-size: 12px;
+      margin: 13px 0;
     }
     dialog {
-      border: none;
-      border-radius: 15px;
-      padding: 25px;
-      max-width: 90%;
+      padding: 24px;
     }
-    @media (max-width: 860px) {
+    dialog::backdrop {
+      background: #0c223a77;
+    }
+    dialog form {
+      margin-top: 16px;
+    }
+    #back {
+      display: none;
+    }
+    @media (max-width: 1000px) {
+      .stat {
+        padding: 13px;
+        gap: 10px;
+      }
+      .stat i {
+        width: 32px;
+        height: 32px;
+      }
+      .stat i svg {
+        width: 19px;
+      }
+      .stat small {
+        font-size: 11px;
+      }
+      #env {
+        display: none;
+      }
+      nav #mode {
+        margin-left: auto;
+      }
       .work {
-        grid-template-columns: 1fr;
+        grid-template-columns: 345px 1fr;
+        gap: 10px;
+      }
+      .grid {
+        gap: 10px;
+      }
+      .bar,
+      #detail,
+      #reply {
+        padding: 13px;
+      }
+      .row {
+        padding: 13px;
+      }
+      .brand {
+        margin-right: 0;
+      }
+      .stat strong {
+        font-size: 23px;
+      }
+    }
+    @media (max-width: 790px) {
+      header nav {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 12px 0;
+        gap: 5px;
+      }
+      .brand {
+        width: 52%;
+        font-size: 19px;
+      }
+      nav #mode {
+        order: 1;
+      }
+      nav button:not(#mode) {
+        order: 2;
+        margin-top: 5px;
+        flex: 1;
+        font-size: 12px;
+        padding: 8px 3px;
+      }
+      main {
+        padding: 14px 0;
       }
       .grid {
         grid-template-columns: 1fr 1fr;
-        gap: 9px;
+        margin: 14px 0;
       }
       .stat {
-        padding: 13px;
+        padding: 12px;
+        position: relative;
       }
-      .stat svg,
-      header small {
-        display: none;
+      .stat i {
+        position: absolute;
+        right: 10px;
+        top: 11px;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
       }
-      #list {
-        height: 205px;
+      .stat i svg {
+        width: 16px;
       }
-      main {
-        width: 95%;
-        margin: 16px auto;
+      .stat span {
+        font-size: 12px;
       }
-      h1 {
+      .stat strong {
         font-size: 23px;
       }
-      .bar {
-        padding: 10px;
+      #date {
+        display: none;
       }
-      .flex {
+      h1 {
+        font-size: 22px;
+      }
+      .work {
+        display: block;
+      }
+      section {
+        height: 65dvh;
+        min-height: 405px;
+      }
+      #back {
+        display: inline-flex;
+        padding: 6px;
+      }
+      #back svg {
+        margin: 0;
+      }
+      body:not(.client, .reading) .work section:last-child,
+      .reading .work section:first-child,
+      .reading header,
+      .reading main > div:first-child,
+      .reading #metrics,
+      .reading footer {
+        display: none;
+      }
+      .reading main,
+      .client main {
+        padding: 0;
+        width: 100%;
+      }
+      .reading section,
+      .client section {
+        height: 100dvh;
+        border-radius: 0;
+      }
+      #chat {
+        padding: 15px 10px;
+      }
+      .bubble > div {
+        max-width: 86%;
+      }
+      #detail {
         gap: 7px;
       }
-      .row {
-        padding: 10px;
+      #detail .avatar {
+        display: none;
       }
-      header {
-        padding: 12px;
+      #detail h2 {
+        font-size: 15px;
       }
-      .bubble {
-        max-width: 96%;
+      #detail button,
+      #detail p {
+        font-size: 12px;
+      }
+      #take {
+        padding: 8px;
+      }
+      #msg,
+      #search {
+        font-size: 16px;
+      }
+      #info {
+        font-size: 12px;
       }
     }
   </style>
   <header>
-    <i>↻</i><b>ReAttempt</b><small>Last-mile operations</small
-    ><button class="push" id="mode">Demo · Switch to ops</button>
+    <nav>
+      <div class="brand">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 2 2 7v10l10 5 10-5V7L12 2Zm0 20V12L2 7m10 5 10-5M7 4.5l10 5"
+          />
+        </svg>
+        ReAttempt
+      </div>
+      <button id="overview" class="active">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z" />
+        </svg>
+        All shipments</button
+      ><button id="human">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"
+          />
+        </svg>
+        Human queue</button
+      ><span class="push" id="env">Demo workspace</span
+      ><button id="mode">Switch to ops</button>
+    </nav>
   </header>
   <main>
     <div class="flex wrap">
@@ -316,21 +702,39 @@
         <h1>Recovery desk</h1>
         <p id="info">Connecting…</p>
       </div>
-      <button class="primary push" id="sync" hidden>Sync TMS</button>
+      <span id="date" class="push"></span
+      ><button class="primary" id="sync" hidden>Sync TMS</button>
     </div>
     <p id="error" role="alert"></p>
     <div class="grid" id="metrics"></div>
     <div class="work">
       <section>
         <div class="bar">
-          <div class="flex"><b>Shipments</b><small id="count"></small></div>
-          <div class="flex" style="margin-top: 14px">
-            <input
-              type="search"
-              placeholder="Search brand or AWB"
-              class="grow"
-              id="search"
-            /><select id="filter" aria-label="Filter status">
+          <div class="flex">
+            <h2>Shipment queue</h2>
+            <small id="count"></small>
+          </div>
+          <div class="flex">
+            <div class="search grow">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Search brand or AWB"
+                aria-label="Search shipments"
+                id="search"
+              />
+            </div>
+            <select id="filter" aria-label="Filter status">
               <option value="">All statuses</option>
               <option>Open</option>
               <option>Human</option>
@@ -347,11 +751,39 @@
       <section>
         <div class="bar flex wrap" id="detail"></div>
         <div class="tabs">
-          <button id="messages" class="on">Conversation</button
-          ><button id="timeline">Timeline</button>
+          <button id="messages" class="on">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Zm2 6h10M7 13h6"
+              />
+            </svg>
+            Conversation</button
+          ><button id="timeline">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2" />
+            </svg>
+            Timeline
+          </button>
         </div>
         <div id="chat"></div>
         <div id="reply">
+          <div id="chips"></div>
           <form id="form">
             <input
               class="grow"
@@ -359,7 +791,20 @@
               placeholder="Reply as customer…"
               required
               maxlength="600"
-            /><button class="primary">Send ↗</button>
+            /><button class="primary">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 2 2 10l8 3 3 9 9-20Zm-12 11L22 2" />
+              </svg>
+              Send
+            </button>
           </form>
           <small id="hint"></small>
           <form id="desk" hidden style="margin-top: 8px">
@@ -376,9 +821,12 @@
     <footer id="foot"></footer>
   </main>
   <dialog id="login">
+    <h2>Operations access</h2>
+    <p>Enter your private desk token.</p>
     <form id="auth">
       <input
         id="token"
+        autocomplete="current-password"
         type="password"
         placeholder="Ops access token"
         required
@@ -395,6 +843,7 @@
           .replaceAll(">", "&gt;");
     const customer = location.hash.slice(1);
     if (customer) {
+      document.body.classList.add("client");
       document
         .querySelectorAll(
           "header,main>div:first-child,#metrics,.work>section:first-child,.tabs,footer,#desk,#hint",
@@ -402,7 +851,7 @@
         .forEach((e) => e.style.setProperty("display", "none", "important"));
       document.querySelector(".work").style.display = "block";
       document.querySelector("main").style.maxWidth = "560px";
-      $("chat").style.height = "65vh";
+
       $("msg").placeholder = "Message…";
     }
     let data = [],
@@ -421,7 +870,42 @@
       });
     const pill = (c) =>
       '<span class="pill ' + c.status + '">' + c.status + "</span>";
+    const colors = [
+      ["#e8edff", "#485ec5"],
+      ["#dcf6ec", "#08785e"],
+      ["#e5f1ff", "#2267ac"],
+      ["#fff0df", "#a85610"],
+      ["#f4e9ff", "#8544a6"],
+    ];
+    const tone = (i) =>
+      'style="--bg:' + colors[i % 5][0] + ";--fg:" + colors[i % 5][1] + '"';
+    const avatar = (x) =>
+      "<span class=avatar " +
+      tone(x.brand.charCodeAt(0)) +
+      ">" +
+      esc(x.brand.slice(0, 2)) +
+      "</span>";
+    const reason = (x) =>
+      ({
+        CUSTOMER_NOT_REACHABLE: "Customer unreachable",
+        ADDRESS_ISSUE: "Address issue",
+        COD_NOT_READY: "Cash unavailable",
+        CUSTOMER_REFUSED: "Delivery refused",
+        FUTURE_DELIVERY_REQUESTED: "Later delivery requested",
+      })[x.reason] || esc(x.reason.replaceAll("_", " "));
+    $("date").textContent = new Date().toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
     function render() {
+      let human = $("filter").value === "Human";
+      $("overview").classList.toggle("active", !human);
+      $("human").classList.toggle("active", human);
+      $("env").textContent = key ? "Live workspace" : "Demo workspace";
+
       let visible = data.filter(
         (c) =>
           (!$("filter").value || c.status === $("filter").value) &&
@@ -434,44 +918,63 @@
       id = c?.id;
       $("info").textContent = key
         ? "Live TMS · India Standard Time"
-        : "Interactive demo · Simulated shipments and writes";
+        : "Demo mode · All shipment changes are simulated";
       $("sync").hidden = !key;
-      $("mode").textContent = key ? "Exit ops" : "Demo · Switch to ops";
+      $("mode").textContent = key ? "Exit ops" : "Switch to ops";
       let done = data.filter((x) => x.finished && x.status !== "Opted out"),
         rescued = done.filter((x) => x.status === "Rescued").length;
       let times = done.map((x) => x.finished - x.created).sort((a, b) => a - b);
+      const median = times.length
+        ? (times[Math.floor(times.length / 2)] +
+            times[Math.floor((times.length - 1) / 2)]) /
+          2
+        : 0;
       $("metrics").innerHTML = [
-        ["Contacted", data.length],
-        ["Resolved", done.length],
-        ["Rescued", Math.round((100 * rescued) / (data.length || 1)) + "%"],
         [
-          "Median resolution",
-          times.length
-            ? Math.round(
-                (times[Math.floor(times.length / 2)] +
-                  times[Math.floor((times.length - 1) / 2)]) /
-                  120,
-              ) + " min"
-            : "—",
+          "Contacted",
+          data.length,
+          "Conversations started",
+          `<svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Zm2 6h10M7 13h6"/></svg>`,
+        ],
+        [
+          "Resolved",
+          done.length,
+          done.filter((x) => x.status === "Returned").length +
+            (done.filter((x) => x.status === "Returned").length === 1
+              ? " confirmed return"
+              : " confirmed returns"),
+          `<svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 12l3 3 7-7"/></svg>`,
+        ],
+        [
+          "Rescue rate",
+          data.length ? Math.round((100 * rescued) / data.length) + "%" : "—",
+          rescued + " of " + data.length + " shipments",
+          `<svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M2 17V5h13v12H8m7-9h4l3 5v4h-2m-5 0h1M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>`,
+        ],
+        [
+          "Median time",
+          !times.length
+            ? "—"
+            : median < 60
+              ? "< 1 min"
+              : Math.round(median / 60) + " min",
+          "To resolution",
+          `<svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></svg>`,
         ],
       ]
         .map(
-          ([label, n], i) =>
-            "<div class=stat><div><small>" +
+          ([label, n, detail, icon], i) =>
+            "<div class=stat " +
+            tone(i) +
+            "><i>" +
+            icon +
+            "</i><div><span>" +
             label +
-            "</small><strong>" +
+            "</span><strong>" +
             n +
-            '</strong></div><svg viewBox="0 0 68 34"><circle cx="48" cy="17" r="14" fill="none" stroke="#ebedf5" stroke-width="5"/><circle cx="48" cy="17" r="14" fill="none" stroke="' +
-            ["#5b59df", "#338bea", "#1aa67a", "#ec9a37"][i] +
-            '" stroke-width="5" stroke-dasharray="' +
-            88 *
-              [
-                1,
-                done.length / (data.length || 1),
-                rescued / (data.length || 1),
-                Math.min(1, parseInt(n) / 120 || 0),
-              ][i] +
-            ' 100" transform="rotate(-90 48 17)"/></svg></div>',
+            "</strong><small>" +
+            detail +
+            "</small></div></div>",
         )
         .join("");
       $("foot").textContent =
@@ -487,48 +990,63 @@
             ).toFixed(2)
           : "—");
       $("count").textContent = visible.length + " of " + data.length;
-      $("list").innerHTML = visible
-        .map(
-          (x) =>
-            '<button class="row ' +
-            (x === c ? "selected" : "") +
-            '" data-id="' +
-            x.id +
-            '"><span class=avatar>' +
-            esc(x.brand.slice(0, 2)) +
-            "</span><div class=grow><b>" +
-            esc(x.brand) +
-            "</b><br><small>" +
-            esc(x.awb) +
-            "</small><br>" +
-            esc(x.reason.toLowerCase().replaceAll("_", " ")) +
-            "</div>" +
-            pill(x) +
-            "</button>",
-        )
-        .join("");
+      $("list").innerHTML =
+        visible
+          .map(
+            (x) =>
+              '<button class="row ' +
+              (x === c ? "selected" : "") +
+              '" data-id="' +
+              x.id +
+              '" aria-pressed="' +
+              (x === c) +
+              '">' +
+              avatar(x) +
+              "<div class=grow><div class=sub><b>" +
+              esc(x.brand) +
+              "</b>" +
+              pill(x) +
+              "</div><small>" +
+              esc(x.awb) +
+              " · " +
+              reason(x) +
+              "</small></div></button>",
+          )
+          .join("") || "<div class=bar>No shipments match these filters.</div>";
       $("reply").hidden = !c;
       if (!c) {
+        document.body.classList.remove("reading");
         $("detail").textContent = "No matching shipments";
         $("chat").innerHTML = "";
         return;
       }
       $("detail").innerHTML =
-        "<div><b>" +
+        '<button aria-label="Back to queue" id=back><svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>' +
+        avatar(c) +
+        "<div class=grow><div class=flex><h2>" +
         esc(c.brand) +
-        " · " +
+        "</h2>" +
+        pill(c) +
+        "</div><p>" +
         esc(c.awb) +
-        "</b><p>" +
+        " · " +
         esc(c.city) +
         " · " +
-        esc(c.lang.toUpperCase()) +
+        esc(
+          { en: "English", hi: "Hindi", ta: "Tamil", hinglish: "Hinglish" }[
+            c.lang
+          ] || c.lang,
+        ) +
         "</p></div>" +
-        pill(c) +
         (["Open", "Human"].includes(c.status)
-          ? "<button class=push id=take>" +
+          ? '<button id=take><svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></svg> ' +
             (c.status === "Human" ? "Resume agent" : "Take over") +
             "</button>"
           : "");
+      $("back").onclick = () => {
+        document.body.classList.remove("reading");
+        window.scrollTo(0, 0);
+      };
       if (customer) {
         $("detail").textContent =
           c.brand + " · Delivery support · ••••" + c.awb;
@@ -552,16 +1070,50 @@
               "</small></div>"
             : '<div class="bubble ' +
               e.role +
-              '"><div class=bubblehead>' +
-              e.role +
+              '">' +
+              (e.role === "Customer"
+                ? ""
+                : "<span class=bot>" +
+                  (e.role === "Agent"
+                    ? '<svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM12 7V3M9 3h6M8 12v2m8-2v2M1 12h2m18 0h2"/></svg>'
+                    : '<svg aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8" stroke-linecap=round stroke-linejoin=round><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></svg>') +
+                  "</span>") +
+              "<div><div class=bubblehead>" +
+              (e.role === "Agent" ? "Delivery agent" : e.role) +
               "<time>" +
               clock(e.at) +
-              "</time></div>" +
+              "</time></div><div class=copy>" +
               esc(e.text) +
-              "</div>",
+              "</div></div></div>",
         )
         .join("");
-      if ($("chat").innerHTML !== html) {
+      const choices = c.proposal
+        ? ["Yes", "No"]
+        : c.topic === "pay"
+          ? ["Pay online", "Tomorrow evening"]
+          : c.topic === "address"
+            ? ["Flat 4, Rose Road, near Metro, 600020"]
+            : c.topic === "want"
+              ? ["Cancel order", "Tomorrow morning"]
+              : ["Tomorrow morning", "Tomorrow evening"];
+      $("chips").replaceChildren();
+      if (!customer && !key && c.status === "Open")
+        for (let label of choices) {
+          let btn = document.createElement("button");
+          btn.textContent = label;
+          btn.onclick = () => {
+            $("msg").value = label;
+            $("msg").focus();
+          };
+          $("chips").append(btn);
+        }
+      if (
+        $("chat").dataset.case !== id ||
+        $("chat").dataset.n !== String(c.events.length) + all ||
+        !$("chat").innerHTML
+      ) {
+        $("chat").dataset.case = id;
+        $("chat").dataset.n = String(c.events.length) + all;
         $("chat").innerHTML = html;
         $("chat").scrollTop = 999999;
       }
@@ -571,7 +1123,7 @@
         ? "Conversation " + c.status.toLowerCase()
         : c.status === "Human"
           ? "Automation paused. Choose an approved reply."
-          : "Customer simulator · Try “Tomorrow evening” then “Yes”.";
+          : "Choose a suggestion or type a customer reply.";
     }
     async function load(body) {
       if (busy) {
@@ -639,11 +1191,22 @@
     $("list").onclick = (e) => {
       let x = e.target.closest("button");
       if (x) {
+        if (matchMedia("(max-width:790px)").matches)
+          document.body.classList.add("reading");
+        if (matchMedia("(max-width:790px)").matches) window.scrollTo(0, 0);
         $("msg").value = "";
         id = x.dataset.id;
         render();
       }
     };
+    for (let name of ["overview", "human"])
+      $(name).onclick = () => {
+        $("search").value = "";
+        $("filter").value = name === "human" ? "Human" : "";
+        document.body.classList.remove("reading");
+        render();
+        $("list").scrollTop = 0;
+      };
     $("search").oninput = $("filter").onchange = render;
     for (let name of ["messages", "timeline"])
       $(name).onclick = () => {
