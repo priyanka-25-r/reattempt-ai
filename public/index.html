@@ -645,6 +645,186 @@
         font-size: 12px;
       }
     }
+    #reports {
+      margin-top: 18px;
+    }
+    #reports select,
+    #reports button {
+      font-size: 13px;
+    }
+    #volume {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    #charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    #charts article,
+    #emptyReport {
+      padding: 21px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      min-width: 0;
+    }
+    #charts article:last-child {
+      grid-column: 1/-1;
+    }
+    #charts h2 {
+      margin-bottom: 15px;
+    }
+    #charts .donuts {
+      display: flex;
+      align-items: center;
+      gap: 7%;
+      min-height: 205px;
+    }
+    #wheel {
+      width: 40%;
+      max-width: 195px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    #wheel div {
+      width: 74%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    #wheel b {
+      font-size: 25px;
+      color: var(--ink);
+    }
+    #legend {
+      flex: 1;
+    }
+    #legend > div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 11px 0;
+      font-size: 13px;
+    }
+    #legend span {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+    #legend b {
+      margin-left: auto;
+    }
+    #legend small,
+    .barrow small {
+      width: 50px;
+      text-align: right;
+    }
+    .barrow {
+      margin-top: 13px;
+      font-size: 13px;
+    }
+    .rail {
+      background: #edf2f5;
+      border-radius: 5px;
+      height: 8px;
+      margin-top: 6px;
+    }
+    .rail div {
+      border-radius: inherit;
+      height: 100%;
+      background: #008879;
+    }
+    #brands {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    #brands th,
+    #brands td {
+      padding: 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+    }
+    #brands th {
+      text-align: right;
+      background: #f5f8fa;
+      color: var(--muted);
+    }
+    #brands :first-child {
+      text-align: left;
+    }
+    #brands td:last-child {
+      color: var(--teal);
+      font-weight: 650;
+    }
+    #reports > p {
+      margin: 14px 0;
+    }
+    @media (max-width: 990px) {
+      #charts {
+        grid-template-columns: 1fr;
+      }
+      #env {
+        display: none;
+      }
+      nav #mode {
+        margin-left: auto;
+      }
+    }
+    @media (max-width: 540px) {
+      #charts article {
+        padding: 14px;
+      }
+      #charts .donuts {
+        flex-direction: column;
+        gap: 6px;
+      }
+      #legend {
+        width: 100%;
+      }
+      #volume {
+        width: 100%;
+      }
+      #reports select {
+        max-width: 45%;
+      }
+      nav button:not(#mode) {
+        white-space: nowrap;
+      }
+      nav button:not(#mode) svg {
+        display: none;
+      }
+    }
+    @media (max-width: 790px) {
+      header nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .brand {
+        grid-column: 1/3;
+        width: auto;
+      }
+      nav #mode {
+        grid-column: 3;
+        justify-self: end;
+        white-space: nowrap;
+        padding: 8px;
+        font-size: 12px;
+      }
+      nav button:not(#mode) svg {
+        display: none;
+      }
+    }
   </style>
   <header>
     <nav>
@@ -692,6 +872,16 @@
           />
         </svg>
         Human queue</button
+      ><button id="insights">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 3v17h17M9 16V9m5 7V4m5 12v-5" /></svg
+        >Analytics</button
       ><span class="push" id="env">Demo workspace</span
       ><button id="mode">Switch to ops</button>
     </nav>
@@ -706,6 +896,51 @@
       ><button class="primary" id="sync" hidden>Sync TMS</button>
     </div>
     <p id="error" role="alert"></p>
+    <div id="reports" hidden>
+      <div class="flex wrap">
+        <select aria-label="Ingestion period" id="windowPick">
+          <option value="">All time</option>
+          <option value="1">Last 24 hours</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+        <select id="brandPick" aria-label="Brand"></select
+        ><select id="langPick" aria-label="Conversation language"></select
+        ><button id="clearReport">Reset</button
+        ><span class="push" id="volume"></span
+        ><button id="download" class="primary">Export brand CSV</button>
+      </div>
+      <div id="summary" class="grid"></div>
+      <div id="emptyReport" hidden>
+        No shipments match these filters. Try a wider date range or reset the
+        filters.
+      </div>
+      <div id="charts">
+        <article>
+          <h2>Shipment status</h2>
+          <div class="donuts">
+            <div id="wheel"></div>
+            <div id="legend"></div>
+          </div>
+        </article>
+        <article>
+          <h2>Why deliveries failed</h2>
+          <div id="byReason"></div>
+        </article>
+        <article>
+          <h2>Performance by brand</h2>
+          <div style="overflow: auto">
+            <table id="brands" aria-label="Brand performance"></table>
+          </div>
+        </article>
+      </div>
+      <p>
+        Dates use the time shipments entered the desk. Rescue rate counts
+        confirmed changes as a share of contacted shipments. Final delivery is
+        unverified. Estimated chat cost assumes ₹0.25 per outbound message.
+        Resolution time excludes opt-outs.
+      </p>
+    </div>
     <div class="grid" id="metrics"></div>
     <div class="work">
       <section>
@@ -900,10 +1135,251 @@
       month: "long",
       year: "numeric",
     });
+    let reportMode = false,
+      exportRows = [];
+    const labelLang = {
+      en: "English",
+      hi: "Hindi",
+      ta: "Tamil",
+      hinglish: "Hinglish",
+    };
+    function report() {
+      const options = (name, items, title, labels = {}) => {
+        let el = $(name),
+          old = el.value;
+        el.replaceChildren(
+          new Option(title, ""),
+          ...Array.from(new Set(items))
+            .sort()
+            .map((x) => new Option(labels[x] || x, x)),
+        );
+        if (items.includes(old)) el.value = old;
+      };
+      options(
+        "brandPick",
+        data.map((x) => x.brand),
+        "All brands",
+      );
+      options(
+        "langPick",
+        data.map((x) => x.lang),
+        "All languages",
+        labelLang,
+      );
+      const since = Date.now() / 1000 - Number($("windowPick").value) * 86400;
+      const rows = data.filter(
+        (x) =>
+          (!$("windowPick").value || x.created >= since) &&
+          (!$("brandPick").value || x.brand === $("brandPick").value) &&
+          (!$("langPick").value || x.lang === $("langPick").value),
+      );
+      const n = rows.length;
+      const count = (a, f) => a.filter(f).length;
+      const saved = (x) => x.status === "Rescued";
+      const answered = (x) => x.events.some((e) => e.role === "Customer");
+      const pct = (v, d = n) =>
+        d ? Math.round((1000 * v) / d) / 10 + "%" : "—";
+      const rescued = count(rows, saved),
+        replies = count(rows, answered);
+      const resolved = rows.filter(
+        (x) => x.finished && x.status !== "Opted out",
+      );
+      const fast = count(resolved, (x) => x.finished - x.created < 7200);
+      const spend = rows.reduce(
+        (sum, x) =>
+          sum +
+          count(x.events, (e) => ["Agent", "Desk"].includes(e.role)) * 0.25,
+        0,
+      );
+      const statuses = [
+        "Rescued",
+        "Returned",
+        "Human",
+        "Open",
+        "Pending",
+        "Closed",
+        "Opted out",
+      ];
+      const palette = [
+        "#008879",
+        "#cd5574",
+        "#d18b23",
+        "#4985d3",
+        "#996bc3",
+        "#718698",
+        "#33475a",
+      ];
+      let angle = 0;
+      const slices = statuses
+        .map((v, i) => {
+          let amount = count(rows, (x) => x.status === v),
+            start = angle;
+          angle += (360 * amount) / (n || 1);
+          return {
+            v,
+            amount,
+            color: palette[i],
+            arc: palette[i] + " " + start + "deg " + angle + "deg",
+          };
+        })
+        .filter((s) => s.amount);
+      const group = (fn) => {
+        const groups = new Map();
+        for (let x of rows) {
+          let k = fn(x);
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(x);
+        }
+        return Array.from(groups).sort((a, b) => b[1].length - a[1].length);
+      };
+      const reasons = group((x) => x.reason);
+      const brands = group((x) => x.brand);
+      const kpis = [
+        [
+          "Customer reply rate",
+          pct(replies),
+          replies + " of " + n + " responded",
+        ],
+        ["Recovery actions", pct(rescued), rescued + " confirmed changes"],
+        [
+          "Within 2 hours",
+          pct(fast, resolved.length),
+          fast + " of " + resolved.length + " resolutions",
+        ],
+        [
+          "Cost per rescue",
+          rescued ? "₹" + (spend / rescued).toFixed(2) : "—",
+          "₹" + spend.toFixed(2) + " estimated spend",
+        ],
+      ];
+      $("summary").innerHTML = kpis
+        .map(
+          (a) =>
+            "<div class=stat><div><span>" +
+            a[0] +
+            "</span><strong>" +
+            a[1] +
+            "</strong><small>" +
+            a[2] +
+            "</small></div></div>",
+        )
+        .join("");
+      $("volume").textContent = n + " shipments";
+      $("charts").hidden = !n;
+      $("emptyReport").hidden = !!n;
+      $("download").disabled = !n;
+      if (!n) return;
+      $("wheel").style.background =
+        "conic-gradient(" + slices.map((s) => s.arc).join(",") + ")";
+      $("wheel").innerHTML = "<div><b>" + n + "</b>Shipments</div>";
+      $("legend").innerHTML = slices
+        .map(
+          (s) =>
+            '<div><span style="background:' +
+            s.color +
+            '"></span>' +
+            s.v +
+            "<b>" +
+            s.amount +
+            "</b><small>" +
+            pct(s.amount) +
+            "</small></div>",
+        )
+        .join("");
+      $("byReason").innerHTML = reasons
+        .map(
+          ([k, a]) =>
+            "<div class=barrow><div class=flex>" +
+            reason(a[0]) +
+            "<b class=push>" +
+            a.length +
+            "</b><small>" +
+            pct(a.length) +
+            '</small></div><div class=rail><div style="width:' +
+            pct(a.length) +
+            '"></div></div></div>',
+        )
+        .join("");
+      const fields = [
+        "Brand",
+        "Contacted",
+        "Replied",
+        "Rescued",
+        "Returned",
+        "Needs human",
+        "Rescue rate",
+      ];
+      exportRows = [
+        fields,
+        ...brands.map(([k, a]) => [
+          k,
+          a.length,
+          count(a, answered),
+          count(a, saved),
+          count(a, (x) => x.status === "Returned"),
+          count(a, (x) => x.status === "Human"),
+          pct(count(a, saved), a.length),
+        ]),
+      ];
+      $("brands").innerHTML = exportRows
+        .map(
+          (a, i) =>
+            "<tr>" +
+            a
+              .map((v) =>
+                i ? "<td>" + esc(v) + "</td>" : "<th>" + v + "</th>",
+              )
+              .join("") +
+            "</tr>",
+        )
+        .join("");
+    }
+    function switchReport(on) {
+      reportMode = on;
+      $("reports").hidden = !on;
+      $("metrics").hidden = on;
+      document.querySelector(".work").hidden = on;
+      $("foot").hidden = on;
+      document.querySelector("h1").textContent = on
+        ? "Recovery analytics"
+        : "Recovery desk";
+      $("insights").classList.toggle("active", on);
+      if (on) {
+        $("overview").classList.remove("active");
+        $("human").classList.remove("active");
+        report();
+      }
+    }
+    $("insights").onclick = () => switchReport(true);
+    for (const id of ["brandPick", "langPick", "windowPick"])
+      $(id).onchange = report;
+    $("clearReport").onclick = () => {
+      for (let id of ["brandPick", "langPick", "windowPick"]) $(id).value = "";
+      report();
+    };
+    $("download").onclick = () => {
+      const quote = (v) => {
+        let s = String(v);
+        if (/^\s*[=+@-]/.test(s)) s = "'" + s;
+        return '"' + s.replaceAll('"', '""') + '"';
+      };
+      const url = URL.createObjectURL(
+        new Blob([exportRows.map((a) => a.map(quote).join(",")).join("\r\n")], {
+          type: "text/csv;charset=utf-8",
+        }),
+      );
+      let link = document.createElement("a");
+      link.href = url;
+      link.download = key
+        ? "recovery-by-brand.csv"
+        : "demo-recovery-by-brand.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
     function render() {
       let human = $("filter").value === "Human";
-      $("overview").classList.toggle("active", !human);
-      $("human").classList.toggle("active", human);
+      $("overview").classList.toggle("active", !human && !reportMode);
+      $("human").classList.toggle("active", human && !reportMode);
       $("env").textContent = key ? "Live workspace" : "Demo workspace";
 
       let visible = data.filter(
@@ -921,6 +1397,7 @@
         : "Demo mode · All shipment changes are simulated";
       $("sync").hidden = !key;
       $("mode").textContent = key ? "Exit ops" : "Switch to ops";
+      if (reportMode) report();
       let done = data.filter((x) => x.finished && x.status !== "Opted out"),
         rescued = done.filter((x) => x.status === "Rescued").length;
       let times = done.map((x) => x.finished - x.created).sort((a, b) => a - b);
@@ -1202,6 +1679,7 @@
     for (let name of ["overview", "human"])
       $(name).onclick = () => {
         $("search").value = "";
+        switchReport(false);
         $("filter").value = name === "human" ? "Human" : "";
         document.body.classList.remove("reading");
         render();

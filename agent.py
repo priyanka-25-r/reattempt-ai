@@ -32,6 +32,18 @@ COPY = {
 }
 
 
+COPY.update(
+    {
+        "unclear": "I didn’t understand that. I can help with a delivery slot, address, online payment or return. You can also type ‘human’.|Samajh nahi aaya. Slot, pata, online payment ya return ke liye batayein. Team ke liye ‘human’ likhein.|समझ नहीं आया। डिलीवरी समय, पता, भुगतान या वापसी में मदद कर सकते हैं। टीम के लिए ‘human’ लिखें।|புரியவில்லை. நேரம், முகவரி, கட்டணம் அல்லது திருப்பி அனுப்புவது பற்றி கேட்கலாம். உதவிக்கு ‘human’ என எழுதவும்.",
+        "single": "Please choose just one change at a time. Nothing has been changed.|Ek baar mein ek hi badlav batayein. Kuch badla nahi hai.|एक बार में एक ही बदलाव बताएं। अभी कुछ नहीं बदला है।|ஒரு மாற்றத்தை மட்டும் சொல்லுங்கள். எதுவும் மாற்றப்படவில்லை.",
+        "slot": "Which slot works best — morning, afternoon or evening?|Subah, dopahar ya shaam?|सुबह, दोपहर या शाम?|காலை, மதியம் அல்லது மாலை?",
+        "date": "Which date? Today to three days ahead, excluding Sunday.|Kaunsi date? Aaj se teen din tak, Sunday chhodkar.|कौन सी तारीख? आज से तीन दिन तक, रविवार छोड़कर।|எந்த தேதி? இன்று முதல் மூன்று நாட்களுக்குள், ஞாயிறு தவிர.",
+        "land": "What nearby landmark should we use?|Paas ka landmark batayein.|पास की कोई पहचान बताएं।|அருகிலுள்ள அடையாளத்தை தெரிவிக்கவும்.",
+        "needpin": "Please send the six-digit delivery PIN.|6 digit delivery PIN bhejiye.|छह अंकों का पिन भेजें।|ஆறு இலக்க அஞ்சல் குறியீடு அனுப்பவும்.",
+    }
+)
+
+
 def say(c, k):
     return COPY[k].split("|")[LANG.index(c["lang"])]
 
@@ -74,7 +86,12 @@ def start(e):
 
 def turn(c, raw, service, day=None):
     day = day or today()
-    t = raw.lower().strip()
+    t = " ".join(raw.lower().replace("’", "'").split())
+    t = re.sub(r"\b(tmrw?|tmrw|tom+or+ow|tomorow|tmro)\b", "tomorrow", t)
+    t = re.sub(r"\b(mrng|mornin|moring)\b", "morning", t)
+    t = re.sub(r"\b(evg|evng|evenin)\b", "evening", t)
+    t = re.sub(r"\b(aftrnoon|aftn)\b", "afternoon", t)
+
     has = lambda p: re.search(p, t, re.I)
     s = lambda k: say(c, k)
     if has("[ऀ-ॿ]"):
@@ -97,8 +114,9 @@ def turn(c, raw, service, day=None):
         return s("opt_out") if a == "opt_out" else s("done") + " " + describe(c, a, p)
 
     if has(
-        r"^(please )?stop\b(?! wasting)|unsubscribe|do not (contact|message)|^बंद करो|^நிறுத்து|message bhejna band"
+        r"\bstop[.! ]*$|stop (sending|messaging|texting)|don.t (text|contact|message)|messages? mat (bhej|kar)|मैसेज मत|संदेश बंद|செய்தி அனுப்ப வேண்டாம்|^(please )?stop\b(?! wasting)|unsubscribe|do not (contact|message)|^बंद करो|^நிறுத்து|message bhejna band"
     ):
+        c.pop("proposal", None)
         return write("opt_out", {})
     if c["status"] != "Open":
         return ""
@@ -113,16 +131,31 @@ def turn(c, raw, service, day=None):
         c.pop("proposal", None)
         c["action"] = "no_promise"
         return s("no_promise") + " " + s("want")
-    if has(r"\b(human|agent|operator)\b|इंसान|மனித"):
+    if has(
+        r"\b(human|agent|operator|supervisor|fraud|scam)\b|wrong (person|number)|speak to someone|customer (care|support)|call me|already (paid|delivered|received)|गलत नंबर|इंसान|மனித|தவறான எண்|ஏற்கனவே"
+    ):
+        c.pop("proposal", None)
         c["status"] = "Human"
         return s("human")
     p = c.pop("proposal", None)
-    if p and re.fullmatch("no|nope|nahi|नहीं|இல்லை", t):
+
+    def clarify(kind):
+        c["misses"] = c.get("misses", 0) + 1
+        if c["misses"] >= 2:
+            c.update(status="Human", misses=0)
+            return s("human")
+        c["action"] = "redirect"
+        return s(kind)
+
+    if p and re.fullmatch(
+        r"(no|nope|nahi|नहीं|இல்லை|wait|hold on|not now|maybe later)[.!। ]*", t
+    ):
         c["fields"].clear()
         return ask(c)
+    affirmative = re.sub(r"[,!.।]+", " ", t).strip()
     if p and re.fullmatch(
-        r"(yes|yeah|yep|ok(?:ay)?|correct|confirm(?:ed)?|sure|haan?|han|ji|हाँ|हां|ஆம்|சரி)([ ,.!।]*(please|confirm|correct|do it|go ahead|sahi hai|theek hai|ji|सही है|ठीक है|சரி|ok|yes))*[ ,.!।]*",
-        t,
+        r"(yes|yeah|yep|yup|ok(?:ay)?|correct|confirm(?:ed)?|sure|haan?|han|ji|हाँ|हां|ஆம்|சரி|go ahead|sounds good|please confirm|👍)(?: +(please|confirm|correct|do it|go ahead|sahi hai|theek hai|ji|सही है|ठीक है|சரி|ok|yes|thanks|thank you|proceed))*",
+        affirmative,
     ):
         a, b = p
         if a != "reattempt" or b["date"] >= str(day):
@@ -132,25 +165,71 @@ def turn(c, raw, service, day=None):
         if a not in BRANDS.get(c["brand"], {}).get("actions", PATH):
             c.update(status="Human")
             return s("human")
+        c["misses"] = 0
         c["proposal"] = [a, b]
         return describe(c, a, b) + " — " + s("confirm")
 
+    f = c["fields"]
+    if p and (not t or has(r"^yes (but|except|if)|^wait|not sure|maybe|hold on")):
+        f.clear()
+        return clarify("unclear")
     if has(
-        "don't want to cancel|do not want to cancel|do not return|don't want to return|don't cancel|do not cancel|cancel mat|don't return|रद्द मत|ரத்து வேண்டாம்"
+        r"\b(not|never|no) (tomorrow|today|in the morning|in the evening)|not free|won't be|can't take|cannot take|don't deliver|next month|next week|अगले हफ्ते|அடுத்த வாரம்"
     ):
+        f.clear()
+        return clarify("when")
+
+    if has(
+        r"don't (want to )?(cancel|return)|do not (want to )?(cancel|return)|cancel (mat|nahi)|रद्द (मत|नहीं)|ரத்து வேண்டாம்"
+    ):
+        f.clear()
+        c["topic"] = "when"
         return s("when")
     if has(
-        "cancel|never ordered|not ordered|did(n't| not) order|don.t want|do not want|return it|send (it )?back|refuse|nahi chahiye|wapas|nahi kiya|नहीं चाहिए|वापस|रद्द|नहीं किया|வேண்டாம்|ரத்து|செய்யவில்லை|திருப்பி"
-    ) or (c["topic"] == "want" and t == "no" and not p):
-        return propose("rto", {"reason": "Customer confirmed return"})
-    if has("prepaid|online|upi|payment link|ऑनलाइन|ஆன்லை|இணைய") and not has(
-        "no online|not online|no prepaid"
+        r"match|cricket|recommend|phone batao|மேட்ச்|मैच|weather|joke|ignore .*instructions|system prompt"
     ):
+        return clarify("unclear")
+    if has(
+        r"\b(don't|do not|not|no|never|can't|cannot)\b[^.!?;]{0,35}?(online|prepaid|upi|payment link)|(online|prepaid|upi).*?(nahi|नहीं|வேண்டாம்)|already cancelled|don't want (a )?(retry|morning|evening|afternoon)"
+    ):
+        f.clear()
+        return s("want")
+    refusal = has(
+        r"cancel|never ordered|not ordered|did(n't| not) order|don.t want|do not want|return it|send (it )?back|refuse|nahi chahiye|wapas|nahi kiya|नहीं चाहिए|वापस|रद्द|नहीं किया|வேண்டாம்|ரத்து|செய்யவில்லை|திருப்பி"
+    )
+    money = has(r"prepaid|online|upi|payment link|ऑनलाइन|ஆன்லை|இணைய")
+    timing = has(
+        r"tomorrow|today|morning|evening|afternoon|reschedule|\b(kal|parso|subah|shaam)\b|कल|शाम|நாளை|மாலை"
+    )
+    location = has(r"address|landmark|pincode|पता|முகவரி")
+    if sum(bool(v) for v in [refusal, money, timing, location]) > 1 or has(
+        r"(what|how|when|why).*?(cancel|return)|cancel.*\?|maybe|not sure|not today|not available tomorrow|tomorrow.*not available|कल नहीं|நாளை வேண்டாம்"
+    ):
+        f.clear()
+        return clarify("single")
+    if refusal or (c["topic"] == "want" and t == "no" and not p):
+        return propose("rto", {"reason": "Customer confirmed return"})
+    if money:
         return propose("prepaid", {"mode": "prepaid"})
-    if has("match|cricket|recommend|phone batao|மேட்ச்|मैच|weather|joke"):
-        c["action"] = "redirect"
+    if has(r"^(hi|hey|hello|namaste|नमस्ते|வணக்கம்|thanks|thank you)[.! ]*$"):
         return ask(c)
-    f = c["fields"]
+    if re.fullmatch(r"(please )?(reschedule|try again|deliver again|dobara)[.! ]*", t):
+        c["topic"] = "when"
+        return ask(c)
+    if timing or has("सुबह|दोपहर|शाम|காலை|மதிய|மாலை"):
+        slots = sum(
+            bool(has(v))
+            for v in [
+                "morning|subah|सुबह|காலை",
+                "evening|shaam|शाम|மாலை",
+                "afternoon|dopahar|दोपहर|மதிய",
+            ]
+        )
+        if slots > 1 or has(
+            "today.*tomorrow|tomorrow.*today| या | அல்லது | ya |next week|अगले हफ्ते"
+        ):
+            f.clear()
+            return clarify("when")
     slot = next(
         (
             k
@@ -210,7 +289,8 @@ def turn(c, raw, service, day=None):
                 "reattempt",
                 dict(date=f["date"], slot=f["slot"], note="Customer confirmed in chat"),
             )
-        return ask(c)
+        c["misses"] = 0
+        return s("slot" if "date" in f else "date")
     if has("change.*address|wrong address|address galat") and not re.search(r"\d", t):
         f.clear()
         c["topic"] = "address"
@@ -231,7 +311,7 @@ def turn(c, raw, service, day=None):
         if lm:
             f["landmark"] = (lm[1] or lm[2]).strip(" ,")
             line = line[: lm.start()].strip(" ,")
-        if re.search(r"\d", line) and len(line) > 2:
+        if re.search(r"\d", line) and len(line) > 2 and not re.search(r"\d{9,}", line):
             f["line1"] = line
         if (
             not lm
@@ -239,6 +319,7 @@ def turn(c, raw, service, day=None):
             and f.get("line1")
             and not f.get("landmark")
             and len(line) > 2
+            and not has(r"yes|^ok|correct|nope|why|what|sorry|help|^haan|புரிய|नहीं|\?")
             and not re.search(r"\d", line)
         ):
             f["landmark"] = line
@@ -256,9 +337,14 @@ def turn(c, raw, service, day=None):
                     **{k: f[k] for k in ("line1", "landmark", "pincode")}
                 ),
             )
+        if f.get("line1"):
+            return s("land" if not f.get("landmark") else "needpin")
+        if not pin and not lm and not location:
+            return clarify("address")
         return ask(c)
-    c["action"] = "redirect"
-    return ask(c)
+    if p:
+        f.clear()
+    return clarify("unclear")
 
 
 def describe(c, a, b):

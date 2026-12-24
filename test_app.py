@@ -114,3 +114,72 @@ class Flow(unittest.TestCase):
                 )
                 self.assertIn("text", r["messages"][0])
             self.assertEqual(t.call_args.args[1], "shipments/AWB1/payment-mode")
+
+
+class UnexpectedReplies(unittest.TestCase):
+    def setUp(self):
+        self.c = app.start(
+            dict(
+                awb="T",
+                brand="Demo",
+                reason_code="CUSTOMER_NOT_REACHABLE",
+                customer={},
+                address={"city": "Chennai"},
+            )
+        )
+
+    def send(self, text):
+        return turn(self.c, text, lambda pin: True, app.dt.date(2026, 12, 21))
+
+    def test_typo_and_change(self):
+        self.send("tmrw evng")
+        self.send("Actually morning please")
+        self.send("Yes, go ahead!")
+        self.assertEqual(self.c["write"]["slot"], "morning")
+
+    def test_multiple_options(self):
+        self.send("Tomorrow morning or evening?")
+        self.send("Yes")
+        self.assertNotIn("write", self.c)
+
+    def test_contradiction(self):
+        self.send("Cancel")
+        self.send("Don't cancel")
+        self.send("Yes")
+        self.assertNotIn("write", self.c)
+
+    def test_refusal_of_payment(self):
+        self.send("I don't want to pay online")
+        self.assertNotIn("proposal", self.c)
+
+    def test_prepaid_question(self):
+        self.send("I did not have cash. Can I pay online instead?")
+        self.send("Yes")
+        self.assertEqual(self.c["write"], {"mode": "prepaid"})
+
+    def test_desk_on_repeat(self):
+        self.send("xyz")
+        self.send("???")
+        self.assertEqual(self.c["status"], "Human")
+
+    def test_withdraw(self):
+        self.send("tmrw morning")
+        self.send("wait")
+        self.send("yes")
+        self.assertNotIn("write", self.c)
+
+    def test_handoff(self):
+        self.send("You have the wrong number")
+        self.assertEqual(self.c["status"], "Human")
+        self.send("Please stop messaging me")
+        self.assertEqual(self.c["action"], "opt_out")
+
+    def test_partial(self):
+        self.send("நாளை")
+        self.send("மாலை")
+        self.send("ஆம்")
+        self.assertEqual(self.c["write"]["slot"], "evening")
+
+    def test_multiple_requests(self):
+        self.send("Change my address and deliver tomorrow")
+        self.assertNotIn("proposal", self.c)
